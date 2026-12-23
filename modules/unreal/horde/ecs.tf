@@ -57,8 +57,8 @@ resource "aws_ecs_task_definition" "unreal_horde_task_definition" {
       ]
       environment = [
         {
-          name  = "P4TRUST"
-          value = "/app/config/.p4trust"
+          name  = "P4ENVIRO"
+          value = "/app/config/.p4enviro"
         },
         {
           name  = "Horde__DataDir"
@@ -213,6 +213,9 @@ resource "aws_ecs_task_definition" "unreal_horde_task_definition" {
         echo "$DEX_AUTH_JSON" > /app/config/dex_auth.json
         %{endif}
         %{endif}
+
+        # Write the P4 client-side configurable
+        echo 'ssl.client.cert.validate=1' > /app/config/.p4enviro
         EOF
   ]
   secrets = [for config in [
@@ -269,16 +272,16 @@ local.need_p4_trust ? [{
   ]
   environment = [
     {
-      name  = "P4TRUST"
-      value = "/app/config/.p4trust"
-    }
+      name  = "P4ENVIRO"
+      value = "/app/config/.p4enviro"
+    },
   ]
   logConfiguration = {
     logDriver = "awslogs"
     options = {
       awslogs-group         = aws_cloudwatch_log_group.unreal_horde_log_group.name
       awslogs-region        = data.aws_region.current.region
-      awslogs-stream-prefix = "[P4TRUST]"
+      awslogs-stream-prefix = "[P4ENVIRO]"
     }
   },
 }] : [],
